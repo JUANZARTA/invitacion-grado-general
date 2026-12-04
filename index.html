@@ -20,11 +20,72 @@
 
   <link rel="preload" as="image" href="img/fotos/img (2).png" fetchpriority="high">
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/animaciones.css" />
+  <link rel="stylesheet" href="css/escenas.css" />
+
+  <!-- Pantalla de apertura: se muestra solo con JS y sin "movimiento reducido".
+       Si GSAP/animaciones no arrancan en 4.5 s, el vigilante la quita y la invitación se ve normal.
+       (Si pones APERTURA=false en js/escenas.js, ese archivo la quita al cargar.) -->
+  <script>
+  (function (d) { try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var r = d.documentElement; r.classList.add('intro-on');
+    setTimeout(function () { if (!window.__xvIntro) { r.classList.remove('intro-on'); window.__xvNoIntro = 1; } }, 4500);
+  } catch (e) {} })(document);
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 10 L90 35 L90 65 L50 90 L10 65 L10 35 Z' fill='%23030C1A'/%3E%3Cpath d='M50 18 L82 37 L82 63 L50 82 L18 63 L18 37 Z' fill='none' stroke='%23C9A84C' stroke-width='2'/%3E%3Cpath d='M50 30 L55 45 L70 45 L58 54 L63 70 L50 60 L37 70 L42 54 L30 45 L45 45 Z' fill='%23C9A84C'/%3E%3C/svg%3E">
 </head>
 <body>
 
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Símbolos decorativos (parallax, estrellitas, sello): birrete, estrella, laurel y destello -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-cap" viewBox="0 0 64 48">
+      <path d="M32 4 62 18 32 32 2 18Z"/>
+      <path d="M14 26 32 34 50 26V38Q32 48 14 38Z"/>
+      <rect x="56" y="19" width="3" height="18"/>
+      <circle cx="57.5" cy="39.5" r="3.4"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 1.5 15 8.8 22.8 9.3 16.8 14.4 18.8 22 12 17.8 5.2 22 7.2 14.4 1.2 9.3 9 8.8Z"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 0 14.6 9.4 24 12 14.6 14.6 12 24 9.4 14.6 0 12 9.4 9.4Z"/>
+    </symbol>
+    <symbol id="i-leaf" viewBox="0 0 64 64">
+      <path opacity=".7" d="M32 3C52 20 52 46 32 61 12 46 12 20 32 3Z"/>
+      <path d="M31 12H33V58H31Z"/>
+    </symbol>
+  </svg>
+
+  <!-- ══ APERTURA — sobre con sello (solo se ve con html.intro-on, que pone js/escenas.js) ══
+       Los textos del sobre se rellenan desde la portada (.hero-eyebrow, .hero-name, .hero-degree). -->
+  <div id="intro" class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-name">
+    <div class="sparkles" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></div>
+    <div class="intro-body">
+      <p class="intro-pre">Ceremonia de Grado</p>
+      <p class="intro-name" id="intro-name">Juan Camilo Zarta Campo</p>
+      <p class="intro-deg">Ingeniero de Sistemas</p>
+      <button type="button" class="intro-btn" id="intro-btn" disabled>
+        <span class="env" aria-hidden="true">
+          <svg class="env-svg env-back" viewBox="0 0 320 210" preserveAspectRatio="none" focusable="false"><rect x="1" y="1" width="318" height="208" rx="10"/></svg>
+          <span class="env-letter"><svg class="env-cap" viewBox="0 0 64 48" focusable="false"><use href="#i-cap"/></svg><span class="env-rule"></span><span class="env-rule"></span></span>
+          <svg class="env-svg env-front" viewBox="0 0 320 210" preserveAspectRatio="none" focusable="false">
+            <path class="l" d="M1 12 160 118 1 198Z"/>
+            <path class="r" d="M319 12 160 118 319 198Z"/>
+            <path class="b" d="M1 198 160 108 319 198V198Q319 209 308 209H12Q1 209 1 198Z"/>
+          </svg>
+          <span class="env-flap">
+            <svg class="ff" viewBox="0 0 320 120" preserveAspectRatio="none" focusable="false"><path d="M1 12Q1 1 12 1H308Q319 1 319 12L160 118Z"/></svg>
+            <svg class="fb" viewBox="0 0 320 120" preserveAspectRatio="none" focusable="false"><path d="M1 12Q1 1 12 1H308Q319 1 319 12L160 118Z"/></svg>
+          </span>
+          <svg class="env-seal" viewBox="0 0 40 40" focusable="false"><circle cx="20" cy="20" r="18"/><circle class="rim" cx="20" cy="20" r="14.5"/><use href="#i-cap" x="7" y="9.5" width="26" height="19.5"/></svg>
+        </span>
+        <span class="intro-tap">Toca para abrir</span>
+      </button>
+    </div>
+  </div>
 
   <!-- ══ NAVBAR ══ -->
   <nav id="navbar" role="navigation" aria-label="Menú principal">
@@ -98,7 +159,7 @@
   </section>
 
   <!-- ══ FRASE DEL GRADUADO ══ -->
-  <section class="section section-dark" aria-label="Frase del graduado">
+  <section id="frase" class="section section-dark" aria-label="Frase del graduado">
     <div class="frase-block reveal">
       <div class="frase-ornament" aria-hidden="true">
         <span class="frase-line"></span>
@@ -629,6 +690,11 @@
   </a>
 
   <script src="js/main.js"></script>
+  <!-- Animaciones al scroll: si el CDN falla, la invitación se ve completa sin animar -->
+  <script defer src="js/escenas.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
+  <script defer src="js/animaciones.js"></script>
 <script>
 (function(){
   const btn = document.getElementById('btn-share');

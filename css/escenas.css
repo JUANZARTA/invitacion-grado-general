@@ -1,0 +1,243 @@
+/* ============================================================
+   ESCENAS — apertura (sobre con sello y birrete), escena fijada,
+   parallax, flip, confeti y transiciones. Lo activa js/escenas.js
+   (+ animaciones.js). Solo variables de styles.css (:root).
+   Todo lo que oculta o bloquea cuelga de html.intro-on / html.anim-on;
+   sin esas clases la invitación se ve y se mueve como siempre.
+   ============================================================ */
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- 1. APERTURA: sobre ---------- */
+.intro { display: none; }
+html.intro-on, html.intro-on body { overflow: hidden; overscroll-behavior: none; }
+html.intro-on .intro { display: grid; }
+
+.intro {
+  --env-w: min(78vw, 340px, 46vh);
+  --env-w: min(78vw, 340px, 46svh);
+  position: fixed; inset: 0; z-index: 3000;
+  place-items: center;
+  overflow: hidden;
+  touch-action: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 22%, rgba(var(--gold-rgb), .2), transparent 70%),
+    linear-gradient(180deg, var(--clr-night-alt) 0%, var(--clr-night) 100%);
+}
+
+/* destellos de fondo */
+.sparkles { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.sparkles span {
+  position: absolute;
+  color: var(--clr-gold);
+  font-size: 1rem; line-height: 1;
+  opacity: 0;
+  animation: introTwinkle 4.5s ease-in-out infinite;
+}
+.sparkles span:nth-child(1) { top: 12%; left: 10%; animation-delay: .2s; font-size: 1.2rem; color: var(--clr-gold-l); }
+.sparkles span:nth-child(2) { top: 18%; right: 12%; animation-delay: 1.4s; }
+.sparkles span:nth-child(3) { top: 34%; left: 5%;  animation-delay: 2.6s; font-size: .8rem; }
+.sparkles span:nth-child(4) { top: 40%; right: 6%; animation-delay: .9s; font-size: 1.3rem; color: var(--clr-gold-l); }
+.sparkles span:nth-child(5) { top: 62%; left: 9%;  animation-delay: 3.2s; }
+.sparkles span:nth-child(6) { top: 68%; right: 10%; animation-delay: 2s; font-size: .85rem; color: var(--clr-gold-xl); }
+.sparkles span:nth-child(7) { top: 26%; left: 28%; animation-delay: 3.8s; font-size: .7rem; }
+.sparkles span:nth-child(8) { top: 80%; left: 22%; animation-delay: 1.9s; font-size: .9rem; color: var(--clr-gold-l); }
+@keyframes introTwinkle { 0%, 100% { opacity: 0; transform: scale(.6); } 50% { opacity: .9; transform: scale(1.1); } }
+
+.intro-body {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+  padding: 1rem;
+  max-width: 100%;
+}
+.intro-pre {
+  font-family: var(--ff-sans); font-weight: 500;
+  font-size: .72rem; letter-spacing: .38em; text-transform: uppercase;
+  color: var(--clr-gold);
+  margin-bottom: .7rem;
+}
+.intro-name {
+  font-family: var(--ff-serif); font-weight: 700;
+  font-size: clamp(1.7rem, 8.4vw, 2.9rem); line-height: 1.08;
+  color: var(--clr-white);
+  text-shadow: 0 4px 30px rgba(var(--gold-rgb), .35), 0 2px 8px rgba(var(--shadow-rgb), .6);
+}
+.intro-deg {
+  font-family: var(--ff-sans); font-weight: 300;
+  font-size: clamp(.8rem, 3.2vw, 1.05rem); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--clr-gold);
+  margin-top: .5rem;
+}
+
+.intro-btn {
+  display: flex; flex-direction: column; align-items: center;
+  background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; color: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.intro-btn:disabled { cursor: default; }
+/* El dueño no quiere el contorno oscuro de foco: el foco se nota en el texto "Toca para abrir" */
+.intro-btn:focus-visible { outline: none; }
+.intro-btn:focus-visible .intro-tap { color: var(--clr-gold-l); text-shadow: var(--glow-gold); }
+.intro.is-opening .intro-btn { pointer-events: none; }
+
+.env {
+  position: relative;
+  width: var(--env-w);
+  height: calc(var(--env-w) * .65625);
+  margin-top: calc(var(--env-w) * .2);
+  perspective: 900px;
+}
+.intro.is-ready:not(.is-opening) .env { animation: envFloat 3.6s ease-in-out infinite; }
+@keyframes envFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+.env-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.env-back { z-index: 1; filter: drop-shadow(0 14px 22px rgba(var(--gold-rgb), .28)); }
+.env-back rect { fill: var(--clr-cream-d); }
+.env-front { z-index: 3; stroke: var(--clr-gold-h); stroke-width: 1.2; stroke-linejoin: round; }
+.env-front .l, .env-front .r { fill: var(--clr-cream); }
+.env-front .b { fill: var(--clr-cream-l); }
+
+/* Diploma que sale del sobre */
+.env-letter {
+  position: absolute; z-index: 2;
+  left: 7%; right: 7%; top: 8%; bottom: 6%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem;
+  background: var(--clr-night);
+  border: 1px solid var(--clr-gold);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px var(--clr-night), inset 0 0 0 4px rgba(var(--gold-rgb), .45);
+}
+.env-cap { width: calc(var(--env-w) * .17); height: auto; fill: var(--clr-gold); }
+.env-rule { display: block; width: 46%; height: 1px; background: linear-gradient(90deg, transparent, var(--clr-gold), transparent); }
+.env-rule + .env-rule { width: 30%; }
+
+.env-flap {
+  position: absolute; z-index: 4;
+  left: 0; right: 0; top: 0; height: 57.14%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+.env-flap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; stroke-linejoin: round; stroke-width: 1.2; }
+.env-flap .ff path { fill: var(--clr-cream-l); stroke: var(--clr-gold-h); }
+.env-flap .fb { transform: rotateY(180deg); }
+.env-flap .fb path { fill: var(--clr-cream-d); stroke: var(--clr-gold-h); }
+
+/* Sello de cera dorado con birrete */
+.env-seal {
+  position: absolute; z-index: 5;
+  width: calc(var(--env-w) * .17); height: calc(var(--env-w) * .17);
+  left: calc(50% - var(--env-w) * .085);
+  top: calc(var(--env-w) * .2825);
+  overflow: visible;
+  filter: drop-shadow(0 3px 5px rgba(var(--shadow-rgb), .35));
+}
+.env-seal circle { fill: var(--clr-gold); stroke: var(--clr-gold-h); stroke-width: 1.6; }
+.env-seal .rim { fill: none; stroke: var(--clr-gold-xl); stroke-width: .8; opacity: .8; }
+.env-seal use { fill: var(--clr-night); }
+
+.intro-tap {
+  margin-top: 1.4rem;
+  font-family: var(--ff-sans); font-weight: 500; font-size: .78rem;
+  letter-spacing: .28em; text-transform: uppercase;
+  color: var(--clr-gold);
+  opacity: .35;
+  transition: opacity .6s var(--ease), color .3s var(--ease);
+}
+.intro.is-ready .intro-tap { opacity: 1; }
+.intro.is-ready:not(.is-opening) .intro-tap { animation: introTap 2.2s ease-in-out infinite; }
+@keyframes introTap { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+
+@media (max-height: 560px) {
+  .intro { --env-w: min(40vw, 260px, 42vh); --env-w: min(40vw, 260px, 42svh); }
+  .intro-pre { display: none; }
+  .intro-name { font-size: 1.5rem; }
+  .intro-deg { margin-top: .25rem; }
+  .intro-tap { margin-top: .7rem; }
+}
+
+/* ---------- 2. ESCENA FIJADA (portada) ---------- */
+.scene-bg { position: absolute; inset: 0; z-index: 0; background: inherit; pointer-events: none; }
+.scene-veil {
+  position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 26%, rgba(var(--gold-rgb), .16), transparent 72%),
+    linear-gradient(180deg, var(--clr-night-alt), var(--clr-night));
+}
+.scene {
+  position: absolute; left: 0; right: 0; z-index: 3;
+  display: flex; flex-direction: column; overflow: hidden;
+  padding: 0 1.4rem; pointer-events: none;
+  text-align: center; color: var(--clr-white);
+}
+.scene-in { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: .45rem; }
+.scene-kick { font-family: var(--ff-sans); font-weight: 500; font-size: .78rem; letter-spacing: .36em; text-transform: uppercase; color: var(--clr-gold); }
+.scene-quote {
+  max-width: 34rem;
+  font-family: var(--ff-serif); font-style: italic; font-weight: 400;
+  font-size: clamp(1.02rem, 3.7vw, 1.45rem); line-height: 1.55; color: var(--clr-white);
+}
+.scene-quote::before { content: '\201C'; }
+.scene-quote::after  { content: '\201D'; }
+.scene-orn { font-size: 1.1rem; line-height: 1; color: var(--clr-gold-l); }
+.scene-date { font-family: var(--ff-sans); font-weight: 500; font-size: clamp(.8rem, 3.1vw, 1.05rem); letter-spacing: .22em; text-transform: uppercase; color: var(--clr-white); }
+.scene-time { font-family: var(--ff-serif); font-weight: 700; font-size: clamp(1.4rem, 5vw, 1.9rem); letter-spacing: .08em; color: var(--clr-gold-l); line-height: 1.2; text-shadow: var(--glow-gold); }
+.scene-venue { font-family: var(--ff-serif); font-weight: 700; font-size: clamp(1.2rem, 4.4vw, 1.7rem); color: var(--clr-gold); line-height: 1.25; }
+.scene-on .hero-eyebrow, .scene-on .hero-sep-line, .scene-on .hero-degree, .scene-on .hero-university, .scene-on .hero-date-badge, .scene-on .hero-cta { transition: none !important; }
+
+/* ---------- 3. PARALLAX: capas decorativas ---------- */
+.px-host { isolation: isolate; }
+.px-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.px-i { position: absolute; display: block; }
+.px-i svg { display: block; width: 100%; height: 100%; fill: currentColor; stroke: none; overflow: visible; }
+.px-g  { color: var(--clr-gold);    opacity: .3; }
+.px-gl { color: var(--clr-gold-l);  opacity: .22; }
+.px-w  { color: var(--clr-white);   opacity: .12; }
+.px-e  { color: var(--clr-electric); opacity: .2; }
+.px-h  { color: var(--clr-gold-h);  opacity: .3; }
+
+/* ---------- 4. FLIP de la cuenta regresiva ---------- */
+.cr-circle.fl-on { position: relative; }
+.cr-circle.fl-on > span:not(.fl) { color: transparent; text-shadow: none; }
+/* styles.css da estilo a todo `.cr-circle span` (tamaño, glow, color...): se neutraliza para el tablero */
+.cr-circle .fl {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center; gap: .06em;
+  font-family: var(--ff-serif); font-size: 2.3rem; font-weight: 700; line-height: 1; color: var(--clr-gold);
+  text-shadow: none;
+  pointer-events: none;
+}
+@media (max-width: 768px) { .cr-circle .fl { font-size: 1.7rem; } }
+.cr-circle .fl span { font: inherit; color: inherit; text-shadow: none; min-width: 0; text-align: inherit; }
+.fl-d { position: relative; width: .74em; height: 1.24em; perspective: 240px; }
+.fl-h { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: var(--clr-night-alt); }
+.fl-t { top: 0; border-radius: .14em .14em 0 0; box-shadow: inset 0 -1px 0 rgba(var(--gold-rgb), .45); transform-origin: 50% 100%; }
+.fl-b { bottom: 0; border-radius: 0 0 .14em .14em; transform-origin: 50% 0; }
+.fl-h b { position: absolute; left: 0; right: 0; height: 200%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.fl-t b { top: 0; }
+.fl-b b { bottom: 0; }
+.fl-ft, .fl-fb { visibility: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; z-index: 2; }
+.fl-d.go .fl-ft, .fl-d.go .fl-fb { visibility: visible; will-change: transform; }
+
+/* ---------- 5. CONFETI ---------- */
+.fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3200; }
+
+/* ---------- 6. TRANSICIONES ---------- */
+.tw { display: inline-block; }
+.fl-sep {
+  position: absolute; left: 0; right: 0; top: -20px; z-index: 2;
+  width: min(240px, 64vw); height: 40px; margin: 0 auto; pointer-events: none;
+}
+.fl-sep svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fl-sep path, .fl-sep circle { fill: none; stroke: var(--clr-gold); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.fl-sep .lf { fill: var(--clr-gold); fill-opacity: 0; }
+.gal-depth .gallery-item { translate: 0 calc(var(--gy, 0) * 1px); scale: var(--gs, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro, .px-layer, .fl-sep, .scene, .scene-veil, .scene-bg, .fx-canvas { display: none !important; }
+  html.intro-on, html.intro-on body { overflow: visible; }
+}

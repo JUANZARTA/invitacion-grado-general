@@ -1,0 +1,93 @@
+/* ============================================================
+   ANIMACIONES AL HACER SCROLL (GSAP + ScrollTrigger) — Grado
+   Todo cuelga de html.anim-on: la clase la agrega js/animaciones.js
+   solo si GSAP cargó y el usuario no pidió movimiento reducido.
+   Sin esa clase, la invitación se ve y funciona como siempre.
+   Solo variables de styles.css (:root), sin colores nuevos.
+   ============================================================ */
+
+/* Apaga el sistema anterior (.reveal por CSS y entrada del hero por keyframes);
+   ahora lo anima GSAP. Si GSAP falla, el script quita la clase y vuelve todo. */
+.anim-on .reveal,
+.anim-on .reveal.visible { opacity: 1; transform: none; animation: none !important; }
+.anim-on .hero-eyebrow,
+.anim-on .hero-sep-line,
+.anim-on .hero-degree,
+.anim-on .hero-university,
+.anim-on .hero-date-badge,
+.anim-on .hero-cta { animation: none; }
+.anim-on .hero-name { animation: none; opacity: 1; transform: none; position: relative; }
+.hero-name:focus { outline: none; }
+
+/* Nombre letra por letra */
+.sp-word { display: inline-block; white-space: nowrap; }
+.sp-char { display: inline-block; }
+
+/* Destello que cruza el nombre */
+.hero-glint {
+  position: absolute;
+  left: 0; top: 50%;
+  margin: -.6em 0 0 -.5em;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--clr-gold-l);
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: var(--glow-gold);
+}
+
+/* Línea del itinerario y del camino: elementos reales (transform) en lugar del ::before */
+.anim-on .timeline::before,
+.anim-on .camino-timeline::before { display: none; }
+.tl-line,
+.cm-line {
+  position: absolute;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--clr-gold) 15%, var(--clr-gold) 85%, transparent);
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.tl-line { left: 50%; top: 0; bottom: 0; }
+.cm-line { left: 88px; top: 24px; bottom: 24px; }
+@media (max-width: 768px) {
+  .tl-line { left: 16px; }
+  .cm-line { left: 60px; }
+}
+
+/* Destellos que caen en la portada (pocos): estrellitas doradas */
+.petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.petal {
+  position: absolute;
+  top: 0; left: 0;
+  width: 12px; height: 12px;
+  opacity: .8;
+}
+.petal svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.petal.p0 { color: var(--clr-gold); }
+.petal.p1 { color: var(--clr-gold-l); }
+.petal.p2 { color: var(--clr-white); }
+
+/* Destellos al confirmar (si el confeti en canvas está apagado) */
+.fx-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1500; }
+.fx-bit { position: absolute; left: 0; top: 0; line-height: 1; font-size: 15px; }
+.fx-bit.c1 { color: var(--clr-gold); }
+.fx-bit.c2 { color: var(--clr-gold-l); }
+.fx-bit.c3 { color: var(--clr-gold-xl); }
+.fx-bit.petal { width: 9px; height: 13px; font-size: 0; background: currentColor; opacity: 1; }
+
+/* Pulso suave del botón de confirmar (solo transform/opacity en un anillo) */
+.anim-on #rsvp .btn-gold { position: relative; }
+.anim-on #rsvp .btn-gold.is-pulsing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--clr-gold);
+  opacity: 0;
+  pointer-events: none;
+  animation: ringPulse 2.8s ease-out infinite;
+}
+@keyframes ringPulse {
+  0%   { opacity: .55; transform: scale(1); }
+  100% { opacity: 0;   transform: scale(1.08, 1.4); }
+}
